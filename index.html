@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4a90e2;
+        }
+        
+        .amount-input {
+            font-weight: bold;
+        }
+        
+        .conversion-result {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 20px;
+            margin-top: 30px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+        
+        .result-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .result-amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: #28a745;
+        }
+        
+        .convert-btn {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        
+        .convert-btn:hover {
+            background-color: #3a7bc8;
+        }
+        
+        .swap-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            margin: 10px 0;
+            color: #4a90e2;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Currency Converter</h1>
+        
+        <div class="input-group">
+            <label for="amount">Amount:</label>
+            <input type="number" id="amount" class="amount-input" value="15000" min="0">
+        </div>
+        
+        <div class="input-group">
+            <label for="from">From:</label>
+            <select id="from">
+                <option value="INR">Indian Rupee (INR)</option>
+                <option value="USD">US Dollar (USD)</option>
+                <option value="EUR">Euro (EUR)</option>
+                <option value="GBP">British Pound (GBP)</option>
+                <option value="JPY">Japanese Yen (JPY)</option>
+                <option value="CAD">Canadian Dollar (CAD)</option>
+                <option value="AUD">Australian Dollar (AUD)</option>
+            </select>
+        </div>
+        
+        <button class="swap-btn" id="swap-btn">⇅</button>
+        
+        <div class="input-group">
+            <label for="to">To:</label>
+            <select id="to">
+                <option value="USD">US Dollar (USD)</option>
+                <option value="INR">Indian Rupee (INR)</option>
+                <option value="EUR">Euro (EUR)</option>
+                <option value="GBP">British Pound (GBP)</option>
+                <option value="JPY">Japanese Yen (JPY)</option>
+                <option value="CAD">Canadian Dollar (CAD)</option>
+                <option value="AUD">Australian Dollar (AUD)</option>
+            </select>
+        </div>
+        
+        <button class="convert-btn" id="convert-btn">Convert</button>
+        
+        <div class="conversion-result">
+            <div class="result-text">Converted Amount:</div>
+            <div class="result-amount" id="result">180.00 USD</div>
+        </div>
+    </div>
+
+    <script>
+        // Exchange rates (as of a sample date - in real app, you would fetch from API)
+        const exchangeRates = {
+            USD: 1,
+            INR: 0.012, // 1 INR = 0.012 USD
+            EUR: 1.08,   // 1 EUR = 1.08 USD
+            GBP: 1.27,   // 1 GBP = 1.27 USD
+            JPY: 0.0067, // 1 JPY = 0.0067 USD
+            CAD: 0.73,   // 1 CAD = 0.73 USD
+            AUD: 0.66    // 1 AUD = 0.66 USD
+        };
+
+        // DOM elements
+        const amountInput = document.getElementById('amount');
+        const fromSelect = document.getElementById('from');
+        const toSelect = document.getElementById('to');
+        const resultDiv = document.getElementById('result');
+        const convertBtn = document.getElementById('convert-btn');
+        const swapBtn = document.getElementById('swap-btn');
+
+        // Function to convert currency
+        function convertCurrency() {
+            const amount = parseFloat(amountInput.value);
+            const fromCurrency = fromSelect.value;
+            const toCurrency = toSelect.value;
+            
+            if (isNaN(amount) || amount <= 0) {
+                resultDiv.textContent = 'Please enter a valid amount';
+                resultDiv.style.color = '#dc3545';
+                return;
+            }
+            
+            // Reset color
+            resultDiv.style.color = '#28a745';
+            
+            // Convert to USD first, then to target currency
+            const amountInUSD = fromCurrency === 'USD' ? amount : amount * exchangeRates[fromCurrency];
+            const convertedAmount = toCurrency === 'USD' ? amountInUSD : amountInUSD / exchangeRates[toCurrency];
+            
+            // Format the result
+            const formattedAmount = convertedAmount.toFixed(2);
+            resultDiv.textContent = `${formattedAmount} ${toCurrency}`;
+        }
+
+        // Function to swap currencies
+        function swapCurrencies() {
+            const fromValue = fromSelect.value;
+            const toValue = toSelect.value;
+            
+            fromSelect.value = toValue;
+            toSelect.value = fromValue;
+            
+            // Convert after swapping
+            convertCurrency();
+        }
+
+        // Event listeners
+        convertBtn.addEventListener('click', convertCurrency);
+        swapBtn.addEventListener('click', swapCurrencies);
+        
+        // Convert on page load
+        document.addEventListener('DOMContentLoaded', convertCurrency);
+        
+        // Convert when amount changes
+        amountInput.addEventListener('input', convertCurrency);
+        
+        // Convert when currency selections change
+        fromSelect.addEventListener('change', convertCurrency);
+        toSelect.addEventListener('change', convertCurrency);
+    </script>
+</body>
+</html>
